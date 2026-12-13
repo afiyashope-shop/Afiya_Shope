@@ -60,8 +60,8 @@ if [ -n "${APP_KEY:-}" ]; then
   php artisan view:cache || true
 fi
 
-# Railway injects PORT; FrankenPHP/Caddy reads SERVER_NAME / {$PORT}.
-export PORT="${PORT:-8080}"
+# Render and Railway provide PORT; Caddy binds to that port.
+export PORT="${PORT:-10000}"
 export SERVER_NAME=":${PORT}"
 
 # Start FrankenPHP first so /up healthchecks pass while Neon migrate runs.

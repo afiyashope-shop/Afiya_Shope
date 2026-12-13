@@ -42,7 +42,7 @@ Customer storefront · Admin dashboard · REST API backend
                           ▼
               ┌───────────────────────┐
               │  backend (Laravel)    │
-              │  :8000                │
+              │  Render / Railway     │
               └──────────┬────────────┘
                          ▼
               ┌───────────────────────┐
@@ -63,12 +63,13 @@ switching hostnames makes the browser treat it as a different session.
 afiyashope/
 ├── user-frontend/      # Public customer storefront (Next.js)
 ├── admin-frontend/     # Admin dashboard (Next.js)
-└── backend/            # Laravel REST API
+├── backend/            # Laravel REST API
     ├── Dockerfile      # FrankenPHP production image
     ├── railway.toml    # Railway deployment config
     └── docker/
         ├── entrypoint.sh   # Migrate + serve on $PORT
         └── Caddyfile       # Laravel front controller
+└── render.yaml         # Render Blueprint for the backend
 ```
 
 ---
@@ -82,7 +83,7 @@ afiyashope/
 | **Backend API** | Laravel 13 · Sanctum · PostgreSQL |
 | **Media Storage** | Cloudinary (product images) |
 | **Production DB** | Neon (serverless PostgreSQL) |
-| **Deployment** | Railway (backend) · Vercel (frontends) |
+| **Deployment** | Render or Railway (backend) · Vercel (frontends) |
 
 ---
 
@@ -216,10 +217,10 @@ CLOUDINARY_FOLDER=v2005/products
 
 ### Backend — Production database credentials
 
-Store Neon connection strings only in Railway Variables or the gitignored
-`backend/.env.neon`. Do not copy them into tracked templates, documentation,
-or local `.env` files. Keep the pooled runtime connection separate from the
-direct migration connection.
+Store Neon connection strings only in Railway or Render environment
+variables, or in the gitignored `backend/.env.neon`. Do not copy them into
+tracked templates, documentation, or local `.env` files. Keep the pooled
+runtime connection separate from the direct migration connection.
 
 The console guard refuses database commands when the selected host contains
 `neon.tech`, unless `ALLOW_NEON_COMMANDS=true` is explicitly set for that one
@@ -305,6 +306,26 @@ QUEUE_CONNECTION=sync
 cd backend && php artisan key:generate --show
 ```
 
+### Backend → Render (Docker)
+
+The root `render.yaml` configures the backend as a Render Blueprint, using
+`backend/` as the service root and `/up` as its health check. In Render, create
+a **Blueprint** from this repository and provide the environment variables it
+prompts for. Alternatively, create a Docker Web Service with root directory
+`backend` and Dockerfile path `Dockerfile`.
+
+Set `APP_URL` to the service's public `https://...onrender.com` URL. Generate
+`APP_KEY` with the command above. Set `DB_URL` to the PostgreSQL runtime URL
+and `DB_DIRECT_URL` to the direct PostgreSQL URL used for startup migrations;
+keep both values in Render's environment settings, not in Git. The Docker
+image binds to Render's `PORT` (default `10000`) and runs pending migrations
+before serving traffic.
+
+Also configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+`CLOUDINARY_API_SECRET` for media uploads, plus `FRONTEND_USER_URL`,
+`FRONTEND_ADMIN_URL`, and `SANCTUM_STATEFUL_DOMAINS` for the deployed
+frontends.
+
 ### Vercel frontends
 
 Create separate Vercel projects for the two frontends:
@@ -359,7 +380,7 @@ Before removing demo records, inspect the scope with
 `php artisan products:remove-demo --dry-run`. The removal command asks for
 confirmation and deletes the Cloudinary assets as well as demo database rows.
 For Neon, create a database backup or branch in the Neon console first. Keep
-connection strings only in Railway Variables or the gitignored
+connection strings only in Railway/Render environment variables or the gitignored
 `backend/.env.neon`. For an approved migration, run:
 
 ```bash

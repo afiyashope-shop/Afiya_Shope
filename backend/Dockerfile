@@ -1,12 +1,12 @@
-# V2005 Laravel API — Railway / production image
-# Context: backend/ (set Railway Root Directory to `backend`)
+# Afiya Shope Laravel API — Render / Railway production image
+# Context: backend/ (set the service root directory to `backend`)
 # FrankenPHP serves concurrent requests (php artisan serve is single-threaded).
 
 FROM php:8.4-cli-bookworm AS vendor
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libzip-dev \
-    && docker-php-ext-install zip \
+    && apt-get install -y --no-install-recommends git unzip libonig-dev libzip-dev \
+    && docker-php-ext-install mbstring zip \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -28,6 +28,7 @@ RUN composer dump-autoload --optimize --classmap-authoritative --no-interaction
 FROM dunglas/frankenphp:1-php8.4-bookworm
 
 RUN install-php-extensions \
+        mbstring \
         pdo_pgsql \
         pgsql \
         bcmath \
@@ -35,7 +36,8 @@ RUN install-php-extensions \
         zip \
         gd \
         opcache \
-        pcntl
+        pcntl \
+    && setcap -r /usr/local/bin/frankenphp
 
 WORKDIR /app
 
@@ -51,9 +53,9 @@ RUN chmod +x /usr/local/bin/entrypoint.sh \
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    PORT=8080 \
-    SERVER_NAME=:8080
+    PORT=10000 \
+    SERVER_NAME=:10000
 
-EXPOSE 8080
+EXPOSE 10000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
