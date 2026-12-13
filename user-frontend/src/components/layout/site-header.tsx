@@ -42,7 +42,7 @@ export function SiteHeader({ categories }: { categories: CatalogCategory[] }) {
             </div>
 
             <a
-              href="https://afiyashope-dashboard.vercel.app"
+              href="https://afiyashope-admindashboard.vercel.app"
               className={`${iconButtonClass} border border-[#ff9999]/70 bg-card`}
               aria-label={isKhmer ? "ផ្ទាំងគ្រប់គ្រង" : "Admin dashboard"}
             >
