@@ -6,7 +6,7 @@ export const DEFAULT_SOCIAL_TITLE =
   "Afiya Shope | Luxury Abaya & Modest Fashion in Cambodia";
 export const DEFAULT_SOCIAL_DESCRIPTION =
   "Discover elegant Abaya and modest fashion at Afiya Shope. Explore curated styles for every occasion, with wholesale and retail shopping across Cambodia.";
-export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";
+export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg?v=2";
 
 const LEGACY_DEFAULT_SHARE_IMAGE = "/images/afiyashope_logo.png";
 
